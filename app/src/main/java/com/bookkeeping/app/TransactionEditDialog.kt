@@ -74,8 +74,11 @@ fun TransactionEditDialog(
     onSaved: () -> Unit,
     onDeleted: () -> Unit,
     /**
-     * true 表示已处于外层 Scaffold 的 padding 区内（二级页面里调起）：
-     * 不重复铺渐变、不加系统栏 inset，键盘 padding 只取 ime 与底部距离的差值。
+     * 兼容旧调用的参数：无论 true/false 都铺满整屏渐变。
+     *
+     * ⚠️ 早先 embedded=true 只做一个透明 Box，结果下层报销页的顶栏、TabRow 和列表
+     * 全从透明容器里透上来，与「编辑交易」表单互相压字。现与独立打开走同一套
+     * Scaffold + 抽屉同源渐变，靠自身不透明背景盖住下层，参数保留仅为兼容调用方。
      */
     embedded: Boolean = false
 ) {
@@ -162,29 +165,8 @@ fun TransactionEditDialog(
         Column(
             outerModifier
                 .fillMaxSize()
-                .then(
-                    if (embedded) Modifier.embeddedImePadding()
-                    else Modifier.imePadding()
-                )
+                .imePadding()
         ) {
-            // 内嵌时外层 Scaffold 已有返回键，这里只补标题 + 删除
-            if (embedded) {
-                Row(
-                    Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        "编辑交易",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp,
-                        color = onGradient,
-                        modifier = Modifier.weight(1f)
-                    )
-                    TextButton(onClick = { deleteTx() }) { Text("🗑 删除", color = deleteColor) }
-                }
-            }
-
             // 类型 Tab
             TabRow(
                 selectedTabIndex = typeIndex,
@@ -378,26 +360,21 @@ fun TransactionEditDialog(
         }
     }
 
-    if (embedded) {
-        // 内嵌调用（报销等二级页面内）：外层 Scaffold 已铺同源渐变，
-        // 这里只做透明容器，不重复铺渐变，也不加系统栏 inset
-        Box(Modifier.fillMaxSize()) { body(Modifier) }
-    } else {
-        // 独立全屏：与其余二级页面完全一致 —— 抽屉同源竖向渐变铺满（含系统栏）+ 透明容器
-        Scaffold(
-            modifier = Modifier.drawerGradientBackground(),
-            containerColor = Color.Transparent,
-            contentColor = androidx.compose.ui.graphics.Color.White,
-            contentWindowInsets = WindowInsets.systemBars,
-            topBar = {
-                DetailTopBar(
-                    onBack = onDismiss,
-                    title = { Text("编辑交易", fontWeight = FontWeight.Bold) },
-                    actions = {
-                        TextButton(onClick = { deleteTx() }) { Text("🗑 删除", color = deleteColor) }
-                    }
-                )
-            }
-        ) { padding -> body(Modifier.padding(padding)) }
-    }
+    // 统一铺满整屏渐变（含系统栏）：与新增弹窗、其余二级页面完全一致。
+    // 自身背景不透明 → 下层报销/周期页的顶栏与 Tab 被完全盖住，不再透字重叠。
+    Scaffold(
+        modifier = Modifier.drawerGradientBackground(),
+        containerColor = Color.Transparent,
+        contentColor = androidx.compose.ui.graphics.Color.White,
+        contentWindowInsets = WindowInsets.systemBars,
+        topBar = {
+            DetailTopBar(
+                onBack = onDismiss,
+                title = { Text("编辑交易", fontWeight = FontWeight.Bold) },
+                actions = {
+                    TextButton(onClick = { deleteTx() }) { Text("🗑 删除", color = deleteColor) }
+                }
+            )
+        }
+    ) { padding -> body(Modifier.padding(padding)) }
 }

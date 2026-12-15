@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -71,6 +72,7 @@ import com.bookkeeping.app.withDefaultAssociation
 import kotlinx.coroutines.launch
 import com.bookkeeping.app.TxLedgerRow
 import com.bookkeeping.app.theme.drawerGradientBackground
+import com.bookkeeping.app.theme.fixedContainerColor
 import androidx.compose.foundation.layout.systemBars
 
 /** 借贷管理全屏页：借出/借入列表 + 新增 + 还款冲抵 */
@@ -352,11 +354,17 @@ private fun AddDebtDialog(ledgers: List<Ledger>, forcedLedgerId: Long?, onDismis
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     AssistChip(
                         onClick = { isLent = true },
-                        label = { Text(if (isLent) "↗ 借出（别人欠我）" else "↗ 借出") }
+                        label = { Text(if (isLent) "↗ 借出（别人欠我）" else "↗ 借出") },
+                        colors = AssistChipDefaults.assistChipColors(
+                            containerColor = fixedContainerColor()
+                        )
                     )
                     AssistChip(
                         onClick = { isLent = false },
-                        label = { Text(if (!isLent) "↘ 借入（我欠别人）" else "↘ 借入") }
+                        label = { Text(if (!isLent) "↘ 借入（我欠别人）" else "↘ 借入") },
+                        colors = AssistChipDefaults.assistChipColors(
+                            containerColor = fixedContainerColor()
+                        )
                     )
                 }
                 Spacer(Modifier.height(8.dp))

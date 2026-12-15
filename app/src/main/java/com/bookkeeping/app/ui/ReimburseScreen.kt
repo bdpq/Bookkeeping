@@ -114,15 +114,22 @@ fun ReimburseScreen(ledgers: List<Ledger>, initialLedgerId: Long, onClose: () ->
         }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            TabRow(selectedTabIndex = tab) {
+            // 渐变页 TabRow：容器必须透明 + 白字，否则默认 surface 容器色被
+            // 「卡片背景透明度」滑块乘过 alpha 后半透明，压在渐变上透出下层文字。
+            // 文字色显式给白色系（不用 primary，深蓝渐变上对比度不足）。
+            TabRow(
+                selectedTabIndex = tab,
+                containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                contentColor = androidx.compose.ui.graphics.Color.White
+            ) {
                 Tab(
                     selected = tab == 0,
                     onClick = { tab = 0 },
                     text = {
                         Text(
                             "待报销 (${pendingList.size})",
-                            color = if (tab == 0) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (tab == 0) androidx.compose.ui.graphics.Color.White
+                            else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.7f),
                             fontWeight = if (tab == 0) FontWeight.Bold else FontWeight.Normal
                         )
                     }
@@ -133,8 +140,8 @@ fun ReimburseScreen(ledgers: List<Ledger>, initialLedgerId: Long, onClose: () ->
                     text = {
                         Text(
                             "已报销 (${doneList.size})",
-                            color = if (tab == 1) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (tab == 1) androidx.compose.ui.graphics.Color.White
+                            else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.7f),
                             fontWeight = if (tab == 1) FontWeight.Bold else FontWeight.Normal
                         )
                     }

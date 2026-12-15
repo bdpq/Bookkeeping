@@ -17,10 +17,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import com.bookkeeping.app.theme.AppDropdownMenu
+import com.bookkeeping.app.theme.fixedContainerColor
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -162,15 +164,23 @@ internal fun PendingScreen(
                                 Modifier.fillMaxWidth().padding(top = 6.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
+                                // 容器色固定不透明：卡片本身半透明，若 Chip 再取被 alpha
+                                // 污染的 surfaceContainerLow，两层透明叠加会透出下层文字。
                                 AssistChip(
                                     onClick = {
                                         scope.launch { db.transactionDao().confirm(tx.id) }
                                     },
-                                    label = { Text("✓ 确认入账") }
+                                    label = { Text("✓ 确认入账") },
+                                    colors = AssistChipDefaults.assistChipColors(
+                                        containerColor = fixedContainerColor()
+                                    )
                                 )
                                 AssistChip(
                                     onClick = { editingTx = tx },
-                                    label = { Text("✎ 编辑后确认") }
+                                    label = { Text("✎ 编辑后确认") },
+                                    colors = AssistChipDefaults.assistChipColors(
+                                        containerColor = fixedContainerColor()
+                                    )
                                 )
                             }
                         }

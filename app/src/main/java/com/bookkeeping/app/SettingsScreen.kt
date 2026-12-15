@@ -23,6 +23,7 @@ import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import com.bookkeeping.app.theme.AppDropdownMenu
+import com.bookkeeping.app.theme.fixedContainerColor
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -272,10 +273,12 @@ internal fun SettingsScreen(
                                 label = { Text(label) },
                                 // 选中态跟随当前主题（此前 themeMode 传入却未读取，三个 chip 长得一样）
                                 colors = AssistChipDefaults.assistChipColors(
+                                    // 卡片本身半透明，未选中态不能再取被 alpha 污染的
+                                    // surfaceVariant（会双重透明透出下层文字），改用固定不透明色。
                                     containerColor = if (themeMode == mode) {
                                         MaterialTheme.colorScheme.primaryContainer
                                     } else {
-                                        MaterialTheme.colorScheme.surfaceVariant
+                                        fixedContainerColor()
                                     },
                                     labelColor = if (themeMode == mode) {
                                         MaterialTheme.colorScheme.onPrimaryContainer
@@ -937,7 +940,13 @@ private fun PermissionRow(
             Text(desc, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (!granted) {
-            AssistChip(onClick = { onRequest() }, label = { Text("去开启") })
+            AssistChip(
+                onClick = { onRequest() },
+                label = { Text("去开启") },
+                colors = AssistChipDefaults.assistChipColors(
+                    containerColor = fixedContainerColor()
+                )
+            )
         } else {
             Text("✓", color = IncomeGreen, fontWeight = FontWeight.Bold)
         }

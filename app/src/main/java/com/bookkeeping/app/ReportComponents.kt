@@ -22,6 +22,7 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -47,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import com.bookkeeping.app.data.TransactionDao
 import com.bookkeeping.app.data.entity.Transaction
 import com.bookkeeping.app.theme.ChartPalette
+import com.bookkeeping.app.theme.fixedContainerColor
 import com.bookkeeping.app.theme.ExpenseRed
 import com.bookkeeping.app.theme.IncomeGreen
 import java.util.Calendar
@@ -133,7 +135,12 @@ internal fun ReportStatsCard(all: List<Transaction>) {
                     FilterChip(
                         selected = mode == m,
                         onClick = { mode = m },
-                        label = { Text(m.label, fontSize = 12.sp) }
+                        label = { Text(m.label, fontSize = 12.sp) },
+                        // 未选中态容器色固定不透明（默认 surfaceContainerLow 被
+                        // 「卡片背景透明度」乘过 alpha，在报表卡片里会透出下层文字）。
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = fixedContainerColor()
+                        )
                     )
                 }
             }

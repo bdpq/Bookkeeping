@@ -100,7 +100,13 @@ fun ReceivableScreen(ledgers: List<Ledger>, initialLedgerId: Long, onClose: () -
         }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            TabRow(selectedTabIndex = tab) {
+            // 渐变页 TabRow：容器必须透明 + 白字，否则默认 surface 容器色被
+            // 「卡片背景透明度」滑块乘过 alpha 后半透明，压在渐变上透出下层文字。
+            TabRow(
+                selectedTabIndex = tab,
+                containerColor = Color.Transparent,
+                contentColor = Color.White
+            ) {
                 Tab(
                     selected = tab == 0,
                     onClick = { tab = 0 },

@@ -21,9 +21,19 @@ import androidx.compose.ui.unit.dp
  * 但仍跟随「卡片背景颜色」色卡，视觉上与卡片保持同一色系。
  */
 @Composable
-fun menuContainerColor(): Color {
+fun menuContainerColor(): Color = fixedContainerColor()
+
+/**
+ * 固定不透明的容器色：跟随「卡片背景颜色」色卡，但 alpha 恒为 1f，不受透明度滑块影响。
+ *
+ * ⚠️ Theme 给 surface / surfaceVariant / surfaceContainer 等六个色槽都乘了 cardAlpha，
+ * M3 的 Chip（surfaceContainerLow）、TabRow（surface）默认容器色正落在这几个槽里。
+ * 一旦把它们用在承载文字的浮层上，透明度滑块调低时下层文字会透上来造成「文字重叠」。
+ * 菜单、Chip、TabRow 这类承载文字的浮层一律用本函数取色，保证始终实心可读。
+ */
+@Composable
+fun fixedContainerColor(): Color {
     val custom = CardColorState.state.value
-    // colorScheme.surfaceContainer 已被 Theme 乘过 alpha，这里 copy(alpha = 1f) 还原为不透明原色
     return custom ?: MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 1f)
 }
 
